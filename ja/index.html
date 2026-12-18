@@ -44,6 +44,12 @@
   .langs { text-align:center; margin-bottom:4px; }
   .langs a { display:inline-block; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:5px 11px; margin:2px; border-radius:20px; background:rgba(10,51,128,.25); }
   .langs a.on { background:#fff; color:#0a3380; }
+  #lead { display:flex; flex-direction:column; gap:10px; margin:12px 0 4px; }
+  #lead input[type=text], #lead input[type=email] { font-size:16px; padding:12px 14px; border:2px solid #cfe0f5; border-radius:14px; }
+  #lead label.ok { font-size:13px; color:#4a5568; display:flex; gap:8px; align-items:flex-start; text-align:left; }
+  #lead label.ok input { margin-top:3px; transform:scale(1.2); }
+  #lead button { border:0; cursor:pointer; align-self:flex-start; }
+  #lead .msg { font-size:14px; color:#0a3380; min-height:18px; margin:0; }
 </style>
 </head>
 <body>
@@ -58,7 +64,13 @@
     <div>
       <h2>無料サンプル（印刷用）</h2>
       <p>保護者・先生の方へ：表紙と、ピンゴの最初のおはなしから3枚のぬりえが入った無料サンプルをダウンロードできます。各ページに、お子さまと話せる自然の「しってた？」がついています。</p>
-      <a class="btn btn-free" href="Pingo_Nurie_Sample_JP.pdf" download>⬇ 無料サンプルをダウンロード（PDF）</a>
+      <form id="lead" novalidate>
+        <input name="nome" type="text" placeholder="お名前（任意）" maxlength="80" autocomplete="name">
+        <input name="email" type="email" placeholder="メールアドレス" required maxlength="160" autocomplete="email">
+        <label class="ok"><input name="consentimento" type="checkbox"> <span>私は成人で、ピンゴからのお知らせやご案内をメールで受け取ることに同意します。いつでも配信停止できます。 <a href="../privacidade.html#ja" target="_blank">プライバシーポリシー</a></span></label>
+        <button class="btn btn-free" type="submit">⬇ 無料サンプルをダウンロード（PDF）</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
       <p class="note">A4横のPDFです。ご家庭や学校で何度でも印刷できます。</p>
     </div>
   </section>
@@ -86,5 +98,26 @@
     <p>© 2026 しずくのピンゴ　個人・家庭・教室での印刷はご自由にどうぞ。</p>
   </footer>
 </div>
+<script>
+(function(){
+  var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Pingo_Nurie_Sample_JP.pdf", IDIOMA="ja";
+  var f=document.getElementById("lead"), msg=document.getElementById("msg");
+  function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
+    msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="ありがとうございます！ダウンロードが始まりました。開かない場合はここをクリック。"; }
+  f.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email=f.email.value.trim(), nome=f.nome.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="正しいメールアドレスを入力してください。"; return; }
+    if(!f.consentimento.checked){ msg.textContent="チェックを入れてください。"; return; }
+    msg.textContent="ダウンロードを準備しています…";
+    var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
+      texto_consentimento:"私は成人で、ピンゴからのお知らせやご案内をメールで受け取ることに同意します。いつでも配信停止できます。", origem:location.pathname, navegador_idioma:navigator.language||null,
+      fuso:(Intl.DateTimeFormat().resolvedOptions().timeZone||null)};
+    if(!SUPA){ baixar(); return; }
+    fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
+      .then(function(){ baixar(); }).catch(function(){ msg.textContent="ただいま登録できませんでしたが、ダウンロードは始まります。"; baixar(); });
+  });
+})();
+</script>
 </body>
 </html>

@@ -44,6 +44,12 @@
   .langs { text-align:center; margin-bottom:4px; }
   .langs a { display:inline-block; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:5px 11px; margin:2px; border-radius:20px; background:rgba(10,51,128,.25); }
   .langs a.on { background:#fff; color:#0a3380; }
+  #lead { display:flex; flex-direction:column; gap:10px; margin:12px 0 4px; }
+  #lead input[type=text], #lead input[type=email] { font-size:16px; padding:12px 14px; border:2px solid #cfe0f5; border-radius:14px; }
+  #lead label.ok { font-size:13px; color:#4a5568; display:flex; gap:8px; align-items:flex-start; text-align:left; }
+  #lead label.ok input { margin-top:3px; transform:scale(1.2); }
+  #lead button { border:0; cursor:pointer; align-self:flex-start; }
+  #lead .msg { font-size:14px; color:#0a3380; min-height:18px; margin:0; }
 </style>
 </head>
 <body>
@@ -58,7 +64,13 @@
     <div>
       <h2>Free printable sample</h2>
       <p>For parents and teachers: download the free sample with the cover and 3 pictures from Pingo's first adventures. Each page has a fun nature fact to talk about with your child.</p>
-      <a class="btn btn-free" href="Free_Sample_Pingo_Coloring_Book.pdf" download>⬇ Download the free sample (PDF)</a>
+      <form id="lead" novalidate>
+        <input name="nome" type="text" placeholder="Your name (optional)" maxlength="80" autocomplete="name">
+        <input name="email" type="email" placeholder="Your email" required maxlength="160" autocomplete="email">
+        <label class="ok"><input name="consentimento" type="checkbox"> <span>I am an adult and I agree to receive news and offers from Pingo by email. I can unsubscribe at any time. <a href="../privacidade.html#en" target="_blank">Privacy Policy</a></span></label>
+        <button class="btn btn-free" type="submit">⬇ Download the free sample (PDF)</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
       <p class="note">A4 landscape PDF (prints fine on US Letter). Print at home or at school as many times as you like.</p>
     </div>
   </section>
@@ -86,5 +98,26 @@
     <p>© 2026 Pingo the Curious Droplet. Printing allowed for personal, family and classroom use.</p>
   </footer>
 </div>
+<script>
+(function(){
+  var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Free_Sample_Pingo_Coloring_Book.pdf", IDIOMA="en";
+  var f=document.getElementById("lead"), msg=document.getElementById("msg");
+  function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
+    msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="Thank you! Your download has started. If it doesn't open, click here."; }
+  f.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email=f.email.value.trim(), nome=f.nome.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Please enter a valid email."; return; }
+    if(!f.consentimento.checked){ msg.textContent="Please tick the box to continue."; return; }
+    msg.textContent="Preparing your download…";
+    var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
+      texto_consentimento:"I am an adult and I agree to receive news and offers from Pingo by email. I can unsubscribe at any time.", origem:location.pathname, navegador_idioma:navigator.language||null,
+      fuso:(Intl.DateTimeFormat().resolvedOptions().timeZone||null)};
+    if(!SUPA){ baixar(); return; }
+    fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
+      .then(function(){ baixar(); }).catch(function(){ msg.textContent="We couldn't sign you up right now, but your download will start."; baixar(); });
+  });
+})();
+</script>
 </body>
 </html>

@@ -44,6 +44,12 @@
   .langs { text-align:center; margin-bottom:4px; }
   .langs a { display:inline-block; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:5px 11px; margin:2px; border-radius:20px; background:rgba(10,51,128,.25); }
   .langs a.on { background:#fff; color:#0a3380; }
+  #lead { display:flex; flex-direction:column; gap:10px; margin:12px 0 4px; }
+  #lead input[type=text], #lead input[type=email] { font-size:16px; padding:12px 14px; border:2px solid #cfe0f5; border-radius:14px; }
+  #lead label.ok { font-size:13px; color:#4a5568; display:flex; gap:8px; align-items:flex-start; text-align:left; }
+  #lead label.ok input { margin-top:3px; transform:scale(1.2); }
+  #lead button { border:0; cursor:pointer; align-self:flex-start; }
+  #lead .msg { font-size:14px; color:#0a3380; min-height:18px; margin:0; }
 </style>
 </head>
 <body>
@@ -58,7 +64,13 @@
     <div>
       <h2>Campione gratuito da stampare</h2>
       <p>Per genitori e insegnanti: scarica il campione gratuito con la copertina e 3 disegni delle prime avventure di Pingo. Ogni pagina ha una curiosità sulla natura di cui parlare con il bambino.</p>
-      <a class="btn btn-free" href="Campione_Gratuito_Libro_da_Colorare_di_Pingo.pdf" download>⬇ Scarica il campione gratuito (PDF)</a>
+      <form id="lead" novalidate>
+        <input name="nome" type="text" placeholder="Il tuo nome (facoltativo)" maxlength="80" autocomplete="name">
+        <input name="email" type="email" placeholder="La tua e-mail" required maxlength="160" autocomplete="email">
+        <label class="ok"><input name="consentimento" type="checkbox"> <span>Sono maggiorenne e accetto di ricevere novità e offerte di Pingo via e-mail. Posso cancellarmi quando voglio. <a href="../privacidade.html#it" target="_blank">Informativa sulla Privacy</a></span></label>
+        <button class="btn btn-free" type="submit">⬇ Scarica il campione gratuito (PDF)</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
       <p class="note">PDF in A4 orizzontale. Stampa a casa o a scuola tutte le volte che vuoi.</p>
     </div>
   </section>
@@ -86,5 +98,26 @@
     <p>© 2026 Pingo, la Gocciolina Curiosa. Stampa consentita per uso personale, familiare e in classe.</p>
   </footer>
 </div>
+<script>
+(function(){
+  var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Campione_Gratuito_Libro_da_Colorare_di_Pingo.pdf", IDIOMA="it";
+  var f=document.getElementById("lead"), msg=document.getElementById("msg");
+  function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
+    msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="Grazie! Il download è iniziato. Se non si apre, clicca qui."; }
+  f.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email=f.email.value.trim(), nome=f.nome.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Inserisci un'e-mail valida."; return; }
+    if(!f.consentimento.checked){ msg.textContent="Spunta la casella per continuare."; return; }
+    msg.textContent="Preparo il tuo download…";
+    var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
+      texto_consentimento:"Sono maggiorenne e accetto di ricevere novità e offerte di Pingo via e-mail. Posso cancellarmi quando voglio.", origem:location.pathname, navegador_idioma:navigator.language||null,
+      fuso:(Intl.DateTimeFormat().resolvedOptions().timeZone||null)};
+    if(!SUPA){ baixar(); return; }
+    fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
+      .then(function(){ baixar(); }).catch(function(){ msg.textContent="Non è stato possibile registrarti ora, ma il download sta per iniziare."; baixar(); });
+  });
+})();
+</script>
 </body>
 </html>

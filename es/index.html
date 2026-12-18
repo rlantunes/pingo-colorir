@@ -44,6 +44,12 @@
   .langs { text-align:center; margin-bottom:4px; }
   .langs a { display:inline-block; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:5px 11px; margin:2px; border-radius:20px; background:rgba(10,51,128,.25); }
   .langs a.on { background:#fff; color:#0a3380; }
+  #lead { display:flex; flex-direction:column; gap:10px; margin:12px 0 4px; }
+  #lead input[type=text], #lead input[type=email] { font-size:16px; padding:12px 14px; border:2px solid #cfe0f5; border-radius:14px; }
+  #lead label.ok { font-size:13px; color:#4a5568; display:flex; gap:8px; align-items:flex-start; text-align:left; }
+  #lead label.ok input { margin-top:3px; transform:scale(1.2); }
+  #lead button { border:0; cursor:pointer; align-self:flex-start; }
+  #lead .msg { font-size:14px; color:#0a3380; min-height:18px; margin:0; }
 </style>
 </head>
 <body>
@@ -58,7 +64,13 @@
     <div>
       <h2>Muestra gratis para imprimir</h2>
       <p>Para madres, padres y educadores: descarga la muestra gratis con la portada y 3 dibujos de las primeras aventuras de Pingo. Cada página trae una curiosidad de la naturaleza para conversar con el niño.</p>
-      <a class="btn btn-free" href="Muestra_Gratis_Libro_para_Colorear_de_Pingo.pdf" download>⬇ Descargar muestra gratis (PDF)</a>
+      <form id="lead" novalidate>
+        <input name="nome" type="text" placeholder="Tu nombre (opcional)" maxlength="80" autocomplete="name">
+        <input name="email" type="email" placeholder="Tu correo electrónico" required maxlength="160" autocomplete="email">
+        <label class="ok"><input name="consentimento" type="checkbox"> <span>Soy mayor de edad y acepto recibir novedades y ofertas de Pingo por correo. Puedo darme de baja cuando quiera. <a href="../privacidade.html#es" target="_blank">Política de Privacidad</a></span></label>
+        <button class="btn btn-free" type="submit">⬇ Descargar muestra gratis (PDF)</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+      </form>
       <p class="note">PDF en A4 horizontal. Imprime en casa o en la escuela todas las veces que quieras.</p>
     </div>
   </section>
@@ -86,5 +98,26 @@
     <p>© 2026 Pingo, la Gotita Curiosa. Impresión permitida para uso personal, familiar y en el aula.</p>
   </footer>
 </div>
+<script>
+(function(){
+  var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Muestra_Gratis_Libro_para_Colorear_de_Pingo.pdf", IDIOMA="es";
+  var f=document.getElementById("lead"), msg=document.getElementById("msg");
+  function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
+    msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="¡Gracias! La descarga comenzó. Si no se abre, haz clic aquí."; }
+  f.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email=f.email.value.trim(), nome=f.nome.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Escribe un correo válido."; return; }
+    if(!f.consentimento.checked){ msg.textContent="Marca la casilla para continuar."; return; }
+    msg.textContent="Preparando tu descarga…";
+    var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
+      texto_consentimento:"Soy mayor de edad y acepto recibir novedades y ofertas de Pingo por correo. Puedo darme de baja cuando quiera.", origem:location.pathname, navegador_idioma:navigator.language||null,
+      fuso:(Intl.DateTimeFormat().resolvedOptions().timeZone||null)};
+    if(!SUPA){ baixar(); return; }
+    fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
+      .then(function(){ baixar(); }).catch(function(){ msg.textContent="No pudimos registrarte ahora, pero tu descarga va a comenzar."; baixar(); });
+  });
+})();
+</script>
 </body>
 </html>
