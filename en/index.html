@@ -102,6 +102,9 @@
 (function(){
   var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Free_Sample_Pingo_Coloring_Book.pdf", IDIOMA="en";
   var f=document.getElementById("lead"), msg=document.getElementById("msg");
+  if(SUPA){ var ref=""; try{ ref=document.referrer?new URL(document.referrer).hostname:""; }catch(e){}
+    fetch(SUPA+"/rest/v1/rpc/registrar_visita",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({idioma:IDIOMA, referencia:ref||null})}).catch(function(){}); }
   function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
     msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="Thank you! Your download has started. If it doesn't open, click here."; }
   f.addEventListener("submit", function(ev){
