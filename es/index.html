@@ -9,6 +9,18 @@
 <meta property="og:description" content="Dibujos para imprimir y colorear con Pingo, la Gotita Curiosa">
 <meta property="og:image" content="img/capa.jpg">
 <link rel="icon" href="img/capa.jpg">
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+(function(){try{if(localStorage.getItem('pingo_consent')==='granted'){gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});}}catch(e){}})();
+</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NZGHQMFV');</script>
+<!-- End Google Tag Manager -->
 <style>
   :root { --azul:#0a3380; --ceu:#3b8fe0; --coral:#ff5c5c; --amarelo:#ffd426; }
   * { box-sizing:border-box; }
@@ -53,6 +65,10 @@
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NZGHQMFV"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <div class="wrap">
   <nav class="langs"><a href="../">Português</a> <a href="../es/" class=on>Español</a> <a href="../it/">Italiano</a> <a href="../en/">English</a> <a href="../ja/">日本語</a></nav>
   <header>
@@ -96,12 +112,53 @@
   <footer>
     <p>Mira las aventuras en YouTube: <a href="https://www.youtube.com/@PingoGotinha" target="_blank" rel="noopener">Pingo, la Gotita Curiosa</a></p>
     <p>© 2026 Pingo, la Gotita Curiosa. Impresión permitida para uso personal, familiar y en el aula.</p>
+    <p><a href="../privacidade.html#es" target="_blank">Política de Privacidad</a> · <a href="#" id="pingo-pref">Preferencias de cookies</a></p>
   </footer>
 </div>
+<div id="pingo-cookies" role="dialog" aria-live="polite" hidden
+ style="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:760px;margin:0 auto;background:#fff;color:#1d2533;border-radius:14px;box-shadow:0 8px 30px rgba(10,51,128,.25);padding:14px 16px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+ <p id="pingo-cookies-txt" style="margin:0 0 10px"></p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+  <button type="button" id="pingo-cookies-sim" style="min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0a3380;color:#fff;font-weight:700;font-size:15px;cursor:pointer"></button>
+  <button type="button" id="pingo-cookies-nao" style="min-height:44px;padding:8px 18px;border:2px solid #0a3380;border-radius:10px;background:#fff;color:#0a3380;font-weight:700;font-size:15px;cursor:pointer"></button>
+  <a id="pingo-cookies-mais" href="../privacidade.html#es-cookies" target="_blank" style="color:#0a3380;font-weight:700"></a>
+ </div>
+</div>
+<script>
+(function(){
+  var T={"pt": {"txt": "Usamos cookies do Google para medir as visitas e melhorar os nossos anúncios. Você escolhe:", "sim": "Aceitar", "nao": "Recusar", "mais": "Saiba mais", "pref": "Preferências de cookies"}, "es": {"txt": "Usamos cookies de Google para medir las visitas y mejorar nuestros anuncios. Tú eliges:", "sim": "Aceptar", "nao": "Rechazar", "mais": "Más información", "pref": "Preferencias de cookies"}, "it": {"txt": "Usiamo i cookie di Google per misurare le visite e migliorare i nostri annunci. Scegli tu:", "sim": "Accetta", "nao": "Rifiuta", "mais": "Scopri di più", "pref": "Preferenze cookie"}, "en": {"txt": "We use Google cookies to measure visits and improve our ads. Your choice:", "sim": "Accept", "nao": "Decline", "mais": "Learn more", "pref": "Cookie preferences"}, "ja": {"txt": "アクセスの計測と広告の改善のために Google の Cookie を使用します。選択してください：", "sim": "同意する", "nao": "拒否する", "mais": "詳しく", "pref": "Cookie の設定"}}, L="es";
+  if(!L){var n=(navigator.language||'en').slice(0,2).toLowerCase();L=T[n]?n:'en';}
+  var t=T[L], b=document.getElementById('pingo-cookies'), K='pingo_consent';
+  document.getElementById('pingo-cookies-txt').textContent=t.txt;
+  document.getElementById('pingo-cookies-sim').textContent=t.sim;
+  document.getElementById('pingo-cookies-nao').textContent=t.nao;
+  document.getElementById('pingo-cookies-mais').textContent=t.mais;
+  var pref=document.getElementById('pingo-pref'); if(pref){pref.textContent=t.pref;}
+  function lido(){try{return localStorage.getItem(K);}catch(e){return null;}}
+  function escolher(sim){
+    var v=sim?'granted':'denied';
+    try{localStorage.setItem(K,v);localStorage.setItem(K+'_em',new Date().toISOString());}catch(e){}
+    gtag('consent','update',{ad_storage:v,ad_user_data:v,ad_personalization:v,analytics_storage:v});
+    window.dataLayer.push({event:'consentimento_cookies',consentimento:v});
+    b.hidden=true;
+  }
+  document.getElementById('pingo-cookies-sim').addEventListener('click',function(){escolher(true);});
+  document.getElementById('pingo-cookies-nao').addEventListener('click',function(){escolher(false);});
+  if(pref){pref.addEventListener('click',function(ev){ev.preventDefault();b.hidden=false;});}
+  if(!lido()){b.hidden=false;}
+})();
+</script>
 <script>
 (function(){
   var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Muestra_Gratis_Libro_para_Colorear_de_Pingo.pdf", IDIOMA="es";
   var f=document.getElementById("lead"), msg=document.getElementById("msg");
+  // origem da visita: UTMs e gclid da URL, guardados na sessão (sobrevivem a recarregar a página)
+  var CAMPOS=["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid"], ORIG={};
+  try{ var q=new URLSearchParams(location.search), achou=false;
+    CAMPOS.forEach(function(k){ var v=q.get(k); if(v){ ORIG[k]=v.slice(0,200); achou=true; } });
+    if(achou){ sessionStorage.setItem("pingo_origem", JSON.stringify(ORIG)); }
+    else{ ORIG=JSON.parse(sessionStorage.getItem("pingo_origem")||"{}")||{}; } }catch(e){ ORIG={}; }
+  function orig(k){ var v=ORIG[k]; return v?String(v).slice(0,200):null; }
   if(SUPA){ var ref=""; try{ ref=document.referrer?new URL(document.referrer).hostname:""; }catch(e){}
     fetch(SUPA+"/rest/v1/rpc/registrar_visita",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},
       body:JSON.stringify({idioma:IDIOMA, referencia:ref||null})}).catch(function(){}); }
@@ -116,9 +173,17 @@
     var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
       texto_consentimento:"Soy mayor de edad y acepto recibir novedades y ofertas de Pingo por correo. Puedo darme de baja cuando quiera.", origem:location.pathname, navegador_idioma:navigator.language||null,
       fuso:(Intl.DateTimeFormat().resolvedOptions().timeZone||null)};
+    CAMPOS.forEach(function(k){ dados[k]=orig(k); });
     if(!SUPA){ baixar(); return; }
     fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
-      .then(function(){ baixar(); }).catch(function(){ msg.textContent="No pudimos registrarte ahora, pero tu descarga va a comenzar."; baixar(); });
+      .then(function(r){
+        if(r && r.ok){   // gravou no Supabase: só então conta a conversão (sem e-mail e sem nome)
+          window.dataLayer=window.dataLayer||[];
+          window.dataLayer.push({event:"amostra_cadastro", idioma:IDIOMA, consentimento_email:!!f.consentimento.checked,
+            utm_source:dados.utm_source, utm_medium:dados.utm_medium, utm_campaign:dados.utm_campaign});
+        }
+        baixar();
+      }).catch(function(){ msg.textContent="No pudimos registrarte ahora, pero tu descarga va a comenzar."; baixar(); });
   });
 })();
 </script>
