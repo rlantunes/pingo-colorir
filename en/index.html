@@ -62,6 +62,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   #lead label.ok input { margin-top:3px; transform:scale(1.2); }
   #lead button { border:0; cursor:pointer; align-self:flex-start; }
   #lead .msg { font-size:14px; color:#0a3380; min-height:18px; margin:0; }
+
+  /* 27/12: oferta no topo + botão; no celular o formulário vem antes da capa e o banner fica compacto */
+  header .cta { margin-top:14px; border:0; }
+  #lead { scroll-margin-top:16px; }
+  @media (max-width:720px) {
+    .langs a { font-size:12px; padding:3px 9px; }
+    header { padding:8px 0 4px; }
+    header h1 { font-size:clamp(24px,7vw,32px); }
+    header p { font-size:15px; }
+    .hero { gap:14px; }
+    .hero > div { order:1; }
+    .hero > img { order:2; max-height:220px; object-fit:contain; background:#e8f2fd; }
+    #pingo-cookies { padding:10px 12px !important; font-size:13px !important; bottom:8px !important; left:8px !important; right:8px !important; }
+    #pingo-cookies p { margin:0 0 6px !important; }
+    #pingo-cookies button { min-height:40px !important; padding:6px 14px !important; font-size:14px !important; }
+  }
 </style>
 </head>
 <body>
@@ -72,8 +88,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="wrap">
   <nav class="langs"><a href="../">Português</a> <a href="../es/">Español</a> <a href="../it/">Italiano</a> <a href="../en/" class=on>English</a> <a href="../ja/">日本語</a></nav>
   <header>
-    <h1>Pingo's <span>Coloring Book!</span></h1>
-    <p>Printable pictures to color with Pingo the Curious Droplet</p>
+    <h1><span>Free sample:</span> cover + 3 printable pictures</h1>
+    <p>From Pingo the Curious Droplet's Coloring Book · for parents and teachers</p>
+    <a class="btn btn-free cta" href="#lead">⬇ Get the free sample</a>
   </header>
   <section class="card hero">
     <img src="img/capa.jpg" alt="MY COLORING BOOK WITH PINGO!">
