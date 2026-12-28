@@ -78,6 +78,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     #pingo-cookies p { margin:0 0 6px !important; }
     #pingo-cookies button { min-height:40px !important; padding:6px 14px !important; font-size:14px !important; }
   }
+
+  /* 28/12: caixinha opcional, erro visível, miniaturas da amostra e banner de cookies fino no celular */
+  .amostra-mini { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 2px; }
+  .amostra-mini img { width:100%; aspect-ratio:842/595; object-fit:cover; border-radius:6px; border:1px solid #dfe7f2; background:#fff; }
+  #lead .msg.erro { color:#c62828; font-weight:700; }
+  #lead input.erro { border-color:#e53935 !important; background:#fff5f5; }
+  #lead .dica { font-size:12.5px; color:#5a6678; margin:-4px 0 0 26px; }
+  @media (max-width:720px) {
+    .hero > div > h2, .hero > div > p:not(.note):not(.sem-cadastro) { display:none; }
+    .hero > img { display:none; }
+    #pingo-cookies { padding:8px 10px !important; font-size:12px !important; line-height:1.35 !important; bottom:6px !important; left:6px !important; right:6px !important; border-radius:10px !important; }
+    #pingo-cookies p { margin:0 0 5px !important; }
+    #pingo-cookies button { min-height:34px !important; padding:4px 12px !important; font-size:13px !important; border-radius:8px !important; }
+    #pingo-cookies a { font-size:12px; }
+  }
+  .sem-cadastro { margin:2px 0 0; font-size:13.5px; }
+  .sem-cadastro a { color:#5a6678; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -97,13 +114,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div>
       <h2>Amostra grátis para imprimir</h2>
       <p>Para os pais e professores: baixe a amostra grátis com a capa e 3 desenhos das primeiras aventuras do Pingo. Cada página traz uma curiosidade da natureza para conversar com a criança.</p>
+      <div class="amostra-mini" aria-hidden="true"><img src="img/a1.jpg" alt=""><img src="img/a2.jpg" alt=""><img src="img/a3.jpg" alt=""><img src="img/a4.jpg" alt=""></div>
       <form id="lead" novalidate>
         <input name="nome" type="text" placeholder="Seu nome (opcional)" maxlength="80" autocomplete="name">
         <input name="email" type="email" placeholder="Seu e-mail" required maxlength="160" autocomplete="email">
         <label class="ok"><input name="consentimento" type="checkbox"> <span>Sou maior de idade e aceito receber novidades e ofertas do Pingo por e-mail. Posso sair da lista quando quiser. <a href="privacidade.html#pt" target="_blank">Política de Privacidade</a></span></label>
+        <p class="dica">Não quer receber e-mails? Deixe a caixinha desmarcada: o download funciona do mesmo jeito.</p>
         <button class="btn btn-free" type="submit">⬇ Baixar amostra grátis (PDF)</button>
         <p class="msg" id="msg" aria-live="polite"></p>
       </form>
+      <p class="sem-cadastro"><a href="Amostra_Gratis_Livro_de_Colorir_do_Pingo.pdf" id="sem-cadastro" download>Prefiro baixar sem cadastro</a></p>
       <p class="note">PDF em A4 horizontal. Imprima em casa ou na escola, quantas vezes quiser.</p>
     </div>
   </section>
@@ -181,11 +201,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       body:JSON.stringify({idioma:IDIOMA, referencia:ref||null})}).catch(function(){}); }
   function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
     msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="Obrigado! O download começou. Se não abrir, clique aqui."; }
+  // download sem cadastro: só conta (idioma, data, origem), sem e-mail nem nome; não aciona o Brevo
+  function contarAnonimo(){
+    var anon={idioma:IDIOMA}; CAMPOS.forEach(function(k){ anon[k]=orig(k); });
+    if(SUPA){ fetch(SUPA+"/rest/v1/rpc/registrar_download_anonimo",{method:"POST",keepalive:true,headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:anon})}).catch(function(){}); }
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:"amostra_download_sem_email", idioma:IDIOMA, utm_source:anon.utm_source, utm_medium:anon.utm_medium, utm_campaign:anon.utm_campaign});
+  }
+  document.getElementById("sem-cadastro").addEventListener("click", function(){ contarAnonimo(); });  // o próprio link baixa o PDF
+  f.email.addEventListener("input", function(){ f.email.classList.remove("erro"); f.email.removeAttribute("aria-invalid"); msg.classList.remove("erro"); });
   f.addEventListener("submit", function(ev){
     ev.preventDefault();
     var email=f.email.value.trim(), nome=f.nome.value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Digite um e-mail válido."; return; }
-    if(!f.consentimento.checked){ msg.textContent="Marque a caixinha para continuar."; return; }
+    msg.classList.remove("erro"); f.email.classList.remove("erro"); f.email.removeAttribute("aria-invalid");
+    // sem a caixinha: baixa direto e não guarda e-mail nem nome (só uma contagem anônima)
+    if(!f.consentimento.checked){ contarAnonimo(); baixar(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      msg.textContent="Para receber novidades, digite um e-mail válido."; msg.classList.add("erro");
+      f.email.classList.add("erro"); f.email.setAttribute("aria-invalid","true"); f.email.focus(); return; }
     msg.textContent="Preparando seu download…";
     var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
       texto_consentimento:"Sou maior de idade e aceito receber novidades e ofertas do Pingo por e-mail. Posso sair da lista quando quiser.", origem:location.pathname, navegador_idioma:navigator.language||null,

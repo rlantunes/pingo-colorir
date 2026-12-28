@@ -78,6 +78,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     #pingo-cookies p { margin:0 0 6px !important; }
     #pingo-cookies button { min-height:40px !important; padding:6px 14px !important; font-size:14px !important; }
   }
+
+  /* 28/12: caixinha opcional, erro visível, miniaturas da amostra e banner de cookies fino no celular */
+  .amostra-mini { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 2px; }
+  .amostra-mini img { width:100%; aspect-ratio:842/595; object-fit:cover; border-radius:6px; border:1px solid #dfe7f2; background:#fff; }
+  #lead .msg.erro { color:#c62828; font-weight:700; }
+  #lead input.erro { border-color:#e53935 !important; background:#fff5f5; }
+  #lead .dica { font-size:12.5px; color:#5a6678; margin:-4px 0 0 26px; }
+  @media (max-width:720px) {
+    .hero > div > h2, .hero > div > p:not(.note):not(.sem-cadastro) { display:none; }
+    .hero > img { display:none; }
+    #pingo-cookies { padding:8px 10px !important; font-size:12px !important; line-height:1.35 !important; bottom:6px !important; left:6px !important; right:6px !important; border-radius:10px !important; }
+    #pingo-cookies p { margin:0 0 5px !important; }
+    #pingo-cookies button { min-height:34px !important; padding:4px 12px !important; font-size:13px !important; border-radius:8px !important; }
+    #pingo-cookies a { font-size:12px; }
+  }
+  .sem-cadastro { margin:2px 0 0; font-size:13.5px; }
+  .sem-cadastro a { color:#5a6678; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -97,13 +114,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div>
       <h2>無料サンプル（印刷用）</h2>
       <p>保護者・先生の方へ：表紙と、ピンゴの最初のおはなしから3枚のぬりえが入った無料サンプルをダウンロードできます。各ページに、お子さまと話せる自然の「しってた？」がついています。</p>
+      <div class="amostra-mini" aria-hidden="true"><img src="img/a1.jpg" alt=""><img src="img/a2.jpg" alt=""><img src="img/a3.jpg" alt=""><img src="img/a4.jpg" alt=""></div>
       <form id="lead" novalidate>
         <input name="nome" type="text" placeholder="お名前（任意）" maxlength="80" autocomplete="name">
         <input name="email" type="email" placeholder="メールアドレス" required maxlength="160" autocomplete="email">
         <label class="ok"><input name="consentimento" type="checkbox"> <span>私は成人で、ピンゴからのお知らせやご案内をメールで受け取ることに同意します。いつでも配信停止できます。 <a href="../privacidade.html#ja" target="_blank">プライバシーポリシー</a></span></label>
+        <p class="dica">メールが不要な場合は、チェックを入れずにそのままダウンロードできます。</p>
         <button class="btn btn-free" type="submit">⬇ 無料サンプルをダウンロード（PDF）</button>
         <p class="msg" id="msg" aria-live="polite"></p>
       </form>
+      <p class="sem-cadastro"><a href="Pingo_Nurie_Sample_JP.pdf" id="sem-cadastro" download>登録せずにダウンロードする</a></p>
       <p class="note">A4横のPDFです。ご家庭や学校で何度でも印刷できます。</p>
     </div>
   </section>
@@ -181,11 +201,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       body:JSON.stringify({idioma:IDIOMA, referencia:ref||null})}).catch(function(){}); }
   function baixar(){ var a=document.createElement("a"); a.href=PDF; a.download=PDF; document.body.appendChild(a); a.click(); a.remove();
     msg.innerHTML='<a href="'+PDF+'" download></a>'; msg.firstChild.textContent="ありがとうございます！ダウンロードが始まりました。開かない場合はここをクリック。"; }
+  // download sem cadastro: só conta (idioma, data, origem), sem e-mail nem nome; não aciona o Brevo
+  function contarAnonimo(){
+    var anon={idioma:IDIOMA}; CAMPOS.forEach(function(k){ anon[k]=orig(k); });
+    if(SUPA){ fetch(SUPA+"/rest/v1/rpc/registrar_download_anonimo",{method:"POST",keepalive:true,headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:anon})}).catch(function(){}); }
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:"amostra_download_sem_email", idioma:IDIOMA, utm_source:anon.utm_source, utm_medium:anon.utm_medium, utm_campaign:anon.utm_campaign});
+  }
+  document.getElementById("sem-cadastro").addEventListener("click", function(){ contarAnonimo(); });  // o próprio link baixa o PDF
+  f.email.addEventListener("input", function(){ f.email.classList.remove("erro"); f.email.removeAttribute("aria-invalid"); msg.classList.remove("erro"); });
   f.addEventListener("submit", function(ev){
     ev.preventDefault();
     var email=f.email.value.trim(), nome=f.nome.value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="正しいメールアドレスを入力してください。"; return; }
-    if(!f.consentimento.checked){ msg.textContent="チェックを入れてください。"; return; }
+    msg.classList.remove("erro"); f.email.classList.remove("erro"); f.email.removeAttribute("aria-invalid");
+    // sem a caixinha: baixa direto e não guarda e-mail nem nome (só uma contagem anônima)
+    if(!f.consentimento.checked){ contarAnonimo(); baixar(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      msg.textContent="お知らせを受け取るには、正しいメールアドレスを入力してください。"; msg.classList.add("erro");
+      f.email.classList.add("erro"); f.email.setAttribute("aria-invalid","true"); f.email.focus(); return; }
     msg.textContent="ダウンロードを準備しています…";
     var dados={email:email.toLowerCase(), nome:nome||null, idioma:IDIOMA, consentimento:true,
       texto_consentimento:"私は成人で、ピンゴからのお知らせやご案内をメールで受け取ることに同意します。いつでも配信停止できます。", origem:location.pathname, navegador_idioma:navigator.language||null,
