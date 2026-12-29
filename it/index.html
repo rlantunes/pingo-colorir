@@ -95,6 +95,74 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .sem-cadastro { margin:2px 0 0; font-size:13.5px; }
   .sem-cadastro a { color:#5a6678; text-decoration:underline; }
+
+  /* 29/12: topo direto (o que a pessoa ganha + miniaturas) e duas formas de baixar com cara de botão */
+  header.topo { padding:10px 0 4px; }
+  header.topo .faixa { font-size:17px; margin:8px 0 0; }
+  .amostra-top { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:640px; margin:16px auto 0; }
+  .amostra-top img { width:100%; aspect-ratio:842/595; object-fit:cover; border-radius:8px; background:#fff;
+                     border:2px solid #fff; box-shadow:0 4px 12px rgba(10,51,128,.25); }
+  .baixar { margin-top:16px; padding:20px 22px; }
+  .baixar .escolha { text-align:center; font-weight:800; color:var(--azul); font-size:17px; margin:0 0 14px; }
+  .opcoes { display:grid; grid-template-columns:1fr auto 1fr; gap:16px; align-items:stretch; }
+  .opcao { border:2px solid #dbe8f8; border-radius:18px; padding:16px; display:flex; flex-direction:column; min-width:0; }
+  .opcao h2 { font-size:19px; margin:0 0 4px; }
+  .opcao .sub { font-size:14px; color:#4a5568; margin:0 0 10px; }
+  .opcao #lead { margin:0; }
+  .opcao #lead button, .opcao .btn-b { align-self:stretch; width:100%; margin:4px 0 0; font-size:17px; padding:14px 18px; }
+  .opcao-b { justify-content:flex-start; }
+  .opcao-b .btn-b { margin-top:auto; }
+  .ou { display:flex; align-items:center; justify-content:center; color:#5a6678; font-weight:700; font-size:14px; }
+  .ou span { background:#eef4fc; border-radius:20px; padding:6px 10px; }
+  .baixar > .note { text-align:center; margin:12px 0 0; }
+  .sobre { display:grid; grid-template-columns:1fr 1.4fr; gap:22px; align-items:center; }
+  .sobre img { width:100%; border-radius:14px; display:block; }
+  .sobre p { margin:0; }
+  #lead .msg:empty { display:none; }
+  .opcao-a #lead { flex:1; }
+  .opcao-a #lead button { margin-top:auto; }
+  .b-note { margin:0 0 10px; }
+  .sobre .so-cel { display:none; }
+  @media (max-width:720px) {
+    .b-note { display:none; }
+    .sobre .so-cel { display:block; margin-top:8px; }
+    header.topo { padding:4px 0 0; }
+    header.topo h1 { font-size:clamp(25px,7.4vw,32px); }
+    header.topo .faixa { font-size:14px; margin-top:6px; }
+    .amostra-top { gap:6px; margin-top:12px; }
+    .amostra-top img { border-radius:6px; }
+    .baixar { margin-top:12px; padding:14px; }
+    .baixar .escolha { font-size:15px; margin-bottom:10px; }
+    .opcoes { grid-template-columns:1fr; gap:8px; }
+    .opcao { padding:12px; border-radius:14px; }
+    .opcao h2 { font-size:17px; }
+    .opcao .sub { font-size:13px; margin-bottom:8px; }
+    #lead { gap:8px; }
+    #lead input[type=text], #lead input[type=email] { padding:10px 12px; }
+    #lead label.ok { font-size:12px; }
+    .ou span { padding:2px 10px; }
+    .sobre { grid-template-columns:1fr; }
+    /* banner de cookies no fluxo, no alto da página: não cobre título, desenhos nem botões */
+    .langs { margin-bottom:0; white-space:nowrap; }
+    .langs a { font-size:11.5px; padding:3px 7px; margin:1px; }
+    #lead .msg:empty { display:none; }
+    .opcao { padding:10px 12px; }
+    .baixar .escolha { font-size:14px; margin-bottom:8px; }
+    .opcoes { gap:6px; }
+    .ou { font-size:12.5px; }
+    .opcao .btn-b { margin-top:2px; }
+    header.topo .faixa .livro { display:none; }
+    header.topo h1 { font-size:clamp(24px,7vw,30px); }
+    .amostra-top { margin-top:8px; }
+    .baixar { margin-top:10px; }
+    #pingo-cookies:not([hidden]) { position:static !important; margin:0 0 4px !important; max-width:none !important; box-shadow:none !important;
+                                   border:1.5px solid #cfe0f5; padding:6px 8px !important; border-radius:10px !important;
+                                   display:flex; align-items:center; gap:6px; font-size:11.5px !important; line-height:1.3 !important; }
+    #pingo-cookies p { flex:1; margin:0 !important; min-width:0; }
+    #pingo-cookies > div { flex-wrap:nowrap !important; gap:5px !important; }
+    #pingo-cookies button { min-height:28px !important; padding:3px 9px !important; font-size:12px !important; border-radius:7px !important; }
+    #pingo-cookies a { font-size:11px !important; }
+  }
 </style>
 </head>
 <body>
@@ -102,29 +170,75 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NZGHQMFV"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
+<div id="pingo-cookies" role="dialog" aria-live="polite" hidden
+ style="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:760px;margin:0 auto;background:#fff;color:#1d2533;border-radius:14px;box-shadow:0 8px 30px rgba(10,51,128,.25);padding:14px 16px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+ <p id="pingo-cookies-txt" style="margin:0 0 10px"></p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+  <button type="button" id="pingo-cookies-sim" style="min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0a3380;color:#fff;font-weight:700;font-size:15px;cursor:pointer"></button>
+  <button type="button" id="pingo-cookies-nao" style="min-height:44px;padding:8px 18px;border:2px solid #0a3380;border-radius:10px;background:#fff;color:#0a3380;font-weight:700;font-size:15px;cursor:pointer"></button>
+  <a id="pingo-cookies-mais" href="../privacidade.html#it-cookies" target="_blank" style="color:#0a3380;font-weight:700"></a>
+ </div>
+</div>
+<script>
+(function(){
+  var T={"pt": {"curto": "Cookies do Google para medir visitas e anúncios.", "txt": "Usamos cookies do Google para medir as visitas e melhorar os nossos anúncios. Você escolhe:", "sim": "Aceitar", "nao": "Recusar", "mais": "Saiba mais", "pref": "Preferências de cookies"}, "es": {"curto": "Cookies de Google para medir visitas y anuncios.", "txt": "Usamos cookies de Google para medir las visitas y mejorar nuestros anuncios. Tú eliges:", "sim": "Aceptar", "nao": "Rechazar", "mais": "Más información", "pref": "Preferencias de cookies"}, "it": {"curto": "Cookie di Google per misurare visite e annunci.", "txt": "Usiamo i cookie di Google per misurare le visite e migliorare i nostri annunci. Scegli tu:", "sim": "Accetta", "nao": "Rifiuta", "mais": "Scopri di più", "pref": "Preferenze cookie"}, "en": {"curto": "Google cookies to measure visits and ads.", "txt": "We use Google cookies to measure visits and improve our ads. Your choice:", "sim": "Accept", "nao": "Decline", "mais": "Learn more", "pref": "Cookie preferences"}, "ja": {"curto": "計測と広告のため Google の Cookie を使います。", "txt": "アクセスの計測と広告の改善のために Google の Cookie を使用します。選択してください：", "sim": "同意する", "nao": "拒否する", "mais": "詳しく", "pref": "Cookie の設定"}}, L="it";
+  if(!L){var n=(navigator.language||'en').slice(0,2).toLowerCase();L=T[n]?n:'en';}
+  var t=T[L], b=document.getElementById('pingo-cookies'), K='pingo_consent';
+  document.getElementById('pingo-cookies-txt').textContent=(t.curto&&window.matchMedia&&window.matchMedia('(max-width:720px)').matches)?t.curto:t.txt;
+  document.getElementById('pingo-cookies-sim').textContent=t.sim;
+  document.getElementById('pingo-cookies-nao').textContent=t.nao;
+  document.getElementById('pingo-cookies-mais').textContent=t.mais;
+  var pref=document.getElementById('pingo-pref'); if(pref){pref.textContent=t.pref;}
+  function lido(){try{return localStorage.getItem(K);}catch(e){return null;}}
+  function escolher(sim){
+    var v=sim?'granted':'denied';
+    try{localStorage.setItem(K,v);localStorage.setItem(K+'_em',new Date().toISOString());}catch(e){}
+    gtag('consent','update',{ad_storage:v,ad_user_data:v,ad_personalization:v,analytics_storage:v});
+    window.dataLayer.push({event:'consentimento_cookies',consentimento:v});
+    b.hidden=true;
+  }
+  document.getElementById('pingo-cookies-sim').addEventListener('click',function(){escolher(true);});
+  document.getElementById('pingo-cookies-nao').addEventListener('click',function(){escolher(false);});
+  if(pref){pref.addEventListener('click',function(ev){ev.preventDefault();b.hidden=false;});}
+  if(!lido()){b.hidden=false;}
+})();
+</script>
 <div class="wrap">
   <nav class="langs"><a href="../">Português</a> <a href="../es/">Español</a> <a href="../it/" class=on>Italiano</a> <a href="../en/">English</a> <a href="../ja/">日本語</a></nav>
-  <header>
-    <h1><span>Campione gratuito:</span> copertina + 3 disegni da stampare</h1>
-    <p>Dal Libro da Colorare di Pingo, la Gocciolina Curiosa · per genitori e insegnanti</p>
-    <a class="btn btn-free cta" href="#lead">⬇ Voglio il campione gratuito</a>
+  <header class="topo">
+    <h1><span>Gratis:</span> copertina + 3 disegni da stampare</h1>
+    <p class="faixa">Per bambini dai 3 ai 6 anni<span class="livro"> · Il Libro da Colorare di Pingo, la Gocciolina Curiosa</span></p>
+    <div class="amostra-top" aria-hidden="true"><img src="img/a1.jpg" alt=""><img src="img/a2.jpg" alt=""><img src="img/a3.jpg" alt=""><img src="img/a4.jpg" alt=""></div>
   </header>
-  <section class="card hero">
+  <section class="card baixar" id="baixar">
+    <p class="escolha">Scegli come scaricare. In entrambi i casi il PDF si scarica subito.</p>
+    <div class="opcoes">
+      <div class="opcao opcao-a">
+        <h2>Scarica e ricevi novità</h2>
+        <p class="sub">Lascia la tua e-mail se vuoi ricevere nuove attività. L'e-mail è facoltativa.</p>
+        <form id="lead" novalidate>
+          <input name="nome" type="text" placeholder="Il tuo nome (facoltativo)" maxlength="80" autocomplete="name">
+          <input name="email" type="email" placeholder="La tua e-mail" required maxlength="160" autocomplete="email">
+          <label class="ok"><input name="consentimento" type="checkbox"> <span>Sono maggiorenne e accetto di ricevere novità e offerte di Pingo via e-mail. Posso cancellarmi quando voglio. <a href="../privacidade.html#it" target="_blank">Informativa sulla Privacy</a></span></label>
+          <button class="btn btn-free" type="submit">⬇ Scarica e ricevi novità</button>
+          <p class="msg" id="msg" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="ou" aria-hidden="true"><span>oppure</span></div>
+      <div class="opcao opcao-b">
+        <h2>Scarica senza registrarti</h2>
+        <p class="sub">Senza e-mail e senza nome: basta toccare il pulsante.</p>
+        <p class="note b-note">PDF in A4 orizzontale. Stampa a casa o a scuola tutte le volte che vuoi.</p>
+        <a class="btn btn-free btn-b" href="Campione_Gratuito_Libro_da_Colorare_di_Pingo.pdf" id="sem-cadastro" download>⬇ Scarica senza registrarti</a>
+      </div>
+    </div>
+  </section>
+  <section class="card sobre">
     <img src="img/capa.jpg" alt="IL MIO LIBRO DA COLORARE DI PINGO!">
     <div>
       <h2>Campione gratuito da stampare</h2>
       <p>Per genitori e insegnanti: scarica il campione gratuito con la copertina e 3 disegni delle prime avventure di Pingo. Ogni pagina ha una curiosità sulla natura di cui parlare con il bambino.</p>
-      <div class="amostra-mini" aria-hidden="true"><img src="img/a1.jpg" alt=""><img src="img/a2.jpg" alt=""><img src="img/a3.jpg" alt=""><img src="img/a4.jpg" alt=""></div>
-      <form id="lead" novalidate>
-        <input name="nome" type="text" placeholder="Il tuo nome (facoltativo)" maxlength="80" autocomplete="name">
-        <input name="email" type="email" placeholder="La tua e-mail" required maxlength="160" autocomplete="email">
-        <label class="ok"><input name="consentimento" type="checkbox"> <span>Sono maggiorenne e accetto di ricevere novità e offerte di Pingo via e-mail. Posso cancellarmi quando voglio. <a href="../privacidade.html#it" target="_blank">Informativa sulla Privacy</a></span></label>
-        <p class="dica">Non vuoi ricevere e-mail? Lascia la casella vuota: il download funziona lo stesso.</p>
-        <button class="btn btn-free" type="submit">⬇ Scarica il campione gratuito (PDF)</button>
-        <p class="msg" id="msg" aria-live="polite"></p>
-      </form>
-      <p class="sem-cadastro"><a href="Campione_Gratuito_Libro_da_Colorare_di_Pingo.pdf" id="sem-cadastro" download>Preferisco scaricare senza registrarmi</a></p>
-      <p class="note">PDF in A4 orizzontale. Stampa a casa o a scuola tutte le volte che vuoi.</p>
+      <p class="note so-cel">PDF in A4 orizzontale. Stampa a casa o a scuola tutte le volte che vuoi.</p>
     </div>
   </section>
   <section class="card">
@@ -152,39 +266,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p><a href="../privacidade.html#it" target="_blank">Informativa sulla Privacy</a> · <a href="#" id="pingo-pref">Preferenze cookie</a></p>
   </footer>
 </div>
-<div id="pingo-cookies" role="dialog" aria-live="polite" hidden
- style="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:760px;margin:0 auto;background:#fff;color:#1d2533;border-radius:14px;box-shadow:0 8px 30px rgba(10,51,128,.25);padding:14px 16px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
- <p id="pingo-cookies-txt" style="margin:0 0 10px"></p>
- <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-  <button type="button" id="pingo-cookies-sim" style="min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0a3380;color:#fff;font-weight:700;font-size:15px;cursor:pointer"></button>
-  <button type="button" id="pingo-cookies-nao" style="min-height:44px;padding:8px 18px;border:2px solid #0a3380;border-radius:10px;background:#fff;color:#0a3380;font-weight:700;font-size:15px;cursor:pointer"></button>
-  <a id="pingo-cookies-mais" href="../privacidade.html#it-cookies" target="_blank" style="color:#0a3380;font-weight:700"></a>
- </div>
-</div>
-<script>
-(function(){
-  var T={"pt": {"txt": "Usamos cookies do Google para medir as visitas e melhorar os nossos anúncios. Você escolhe:", "sim": "Aceitar", "nao": "Recusar", "mais": "Saiba mais", "pref": "Preferências de cookies"}, "es": {"txt": "Usamos cookies de Google para medir las visitas y mejorar nuestros anuncios. Tú eliges:", "sim": "Aceptar", "nao": "Rechazar", "mais": "Más información", "pref": "Preferencias de cookies"}, "it": {"txt": "Usiamo i cookie di Google per misurare le visite e migliorare i nostri annunci. Scegli tu:", "sim": "Accetta", "nao": "Rifiuta", "mais": "Scopri di più", "pref": "Preferenze cookie"}, "en": {"txt": "We use Google cookies to measure visits and improve our ads. Your choice:", "sim": "Accept", "nao": "Decline", "mais": "Learn more", "pref": "Cookie preferences"}, "ja": {"txt": "アクセスの計測と広告の改善のために Google の Cookie を使用します。選択してください：", "sim": "同意する", "nao": "拒否する", "mais": "詳しく", "pref": "Cookie の設定"}}, L="it";
-  if(!L){var n=(navigator.language||'en').slice(0,2).toLowerCase();L=T[n]?n:'en';}
-  var t=T[L], b=document.getElementById('pingo-cookies'), K='pingo_consent';
-  document.getElementById('pingo-cookies-txt').textContent=t.txt;
-  document.getElementById('pingo-cookies-sim').textContent=t.sim;
-  document.getElementById('pingo-cookies-nao').textContent=t.nao;
-  document.getElementById('pingo-cookies-mais').textContent=t.mais;
-  var pref=document.getElementById('pingo-pref'); if(pref){pref.textContent=t.pref;}
-  function lido(){try{return localStorage.getItem(K);}catch(e){return null;}}
-  function escolher(sim){
-    var v=sim?'granted':'denied';
-    try{localStorage.setItem(K,v);localStorage.setItem(K+'_em',new Date().toISOString());}catch(e){}
-    gtag('consent','update',{ad_storage:v,ad_user_data:v,ad_personalization:v,analytics_storage:v});
-    window.dataLayer.push({event:'consentimento_cookies',consentimento:v});
-    b.hidden=true;
-  }
-  document.getElementById('pingo-cookies-sim').addEventListener('click',function(){escolher(true);});
-  document.getElementById('pingo-cookies-nao').addEventListener('click',function(){escolher(false);});
-  if(pref){pref.addEventListener('click',function(ev){ev.preventDefault();b.hidden=false;});}
-  if(!lido()){b.hidden=false;}
-})();
-</script>
 <script>
 (function(){
   var SUPA="https://frnezysvflhhddcgmtmt.supabase.co", KEY="sb_publishable_XRAoIlJtXd3jvIs5x1Bx2Q_R-LhAvXX", PDF="Campione_Gratuito_Libro_da_Colorare_di_Pingo.pdf", IDIOMA="it";
