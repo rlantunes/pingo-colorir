@@ -163,6 +163,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     #pingo-cookies button { min-height:28px !important; padding:3px 9px !important; font-size:12px !important; border-radius:7px !important; }
     #pingo-cookies a { font-size:11px !important; }
   }
+
+  /* 31/12: convite opcional depois do "baixar sem cadastro" */
+  .convite { margin-top:12px; padding:12px 14px; border-radius:14px; background:#f0f7ff; border:2px dashed #9cc3ee; }
+  .convite[hidden] { display:none; }
+  .convite .conv-t { font-weight:800; color:#0a3380; margin:0 0 4px; font-size:15px; }
+  .convite .sub { font-size:13px; color:#4a5568; margin:0 0 8px; }
+  .convite.feito { background:#ecf9ee; border-color:#7ccf8a; border-style:solid; }
+  .convite.feito .conv-t { color:#1d6b2c; margin:0; }
+  .convite .sub[hidden] { display:none; }
+  #lead2 { display:flex; flex-direction:column; gap:8px; margin:0; }
+  #lead2[hidden] { display:none; }
+  #lead2 input[type=email] { font-size:16px; padding:10px 12px; border:2px solid #cfe0f5; border-radius:12px; }
+  #lead2 label.ok { font-size:12px; color:#4a5568; display:flex; gap:8px; align-items:flex-start; text-align:left; }
+  #lead2 label.ok input { margin-top:3px; transform:scale(1.2); }
+  #lead2 button { border:0; cursor:pointer; width:100%; font-size:16px; padding:12px 16px; }
+  #lead2 .msg { font-size:13px; color:#0a3380; margin:0; }
+  #lead2 .msg:empty { display:none; }
+  #lead2 .msg.erro { color:#c62828; font-weight:700; }
+  #lead2 input.erro { border-color:#e53935 !important; background:#fff5f5; }
+  .conv-no { background:none; border:0; color:#4a5568; text-decoration:underline; font-size:13px; cursor:pointer; margin-top:6px; padding:4px; }
+  .conv-no[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -230,6 +251,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p class="sub">Sin correo y sin nombre: solo toca el botón.</p>
         <p class="note b-note">PDF en A4 horizontal. Imprime en casa o en la escuela todas las veces que quieras.</p>
         <a class="btn btn-free btn-b" href="Muestra_Gratis_Libro_para_Colorear_de_Pingo.pdf" id="sem-cadastro" download>⬇ Descargar sin registro</a>
+        <div class="convite" id="convite" hidden>
+          <p class="conv-t">¡La descarga comenzó! ¿Quieres recibir nuevos dibujos de Pingo?</p>
+          <p class="sub">Es opcional. Deja tu correo y te avisamos cuando haya nuevas actividades para imprimir.</p>
+          <form id="lead2" novalidate>
+            <input name="email" type="email" placeholder="Tu correo electrónico" required maxlength="160" autocomplete="email">
+            <label class="ok"><input name="consentimento" type="checkbox"> <span>Soy mayor de edad y acepto recibir novedades y ofertas de Pingo por correo. Puedo darme de baja cuando quiera. <a href="../privacidade.html#es" target="_blank">Política de Privacidad</a></span></label>
+            <button class="btn btn-free" type="submit">Quiero recibir novedades</button>
+            <p class="msg" id="msg2" aria-live="polite"></p>
+          </form>
+          <button type="button" class="conv-no" id="conv-no">No, gracias</button>
+        </div>
       </div>
     </div>
   </section>
@@ -289,7 +321,42 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:"amostra_download_sem_email", idioma:IDIOMA, utm_source:anon.utm_source, utm_medium:anon.utm_medium, utm_campaign:anon.utm_campaign});
   }
-  document.getElementById("sem-cadastro").addEventListener("click", function(){ contarAnonimo(); });  // o próprio link baixa o PDF
+  // 31/12: quem já se cadastrou neste navegador não vê o convite (guarda só um sinal "1", nunca e-mail ou nome)
+  var CAD="pingo_cadastrado";
+  function jaCad(){ try{ return localStorage.getItem(CAD)==="1"; }catch(e){ return false; } }
+  function marcarCad(){ try{ localStorage.setItem(CAD,"1"); }catch(e){} }
+  var conv=document.getElementById("convite"), f2=document.getElementById("lead2"), msg2=document.getElementById("msg2");
+  document.getElementById("sem-cadastro").addEventListener("click", function(){ contarAnonimo();   // o próprio link baixa o PDF
+    if(!jaCad() && conv.hidden){ conv.hidden=false; setTimeout(function(){ try{ conv.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} },150); } });
+  document.getElementById("conv-no").addEventListener("click", function(){ conv.hidden=true; });
+  f2.email.addEventListener("input", function(){ f2.email.classList.remove("erro"); f2.email.removeAttribute("aria-invalid"); msg2.classList.remove("erro"); });
+  // convite: mesmo cadastro do formulário principal (registrar_download → Supabase → Brevo); não baixa o PDF de novo
+  f2.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email=f2.email.value.trim();
+    msg2.classList.remove("erro"); f2.email.classList.remove("erro"); f2.email.removeAttribute("aria-invalid");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      msg2.textContent="Escribe un correo válido."; msg2.classList.add("erro");
+      f2.email.classList.add("erro"); f2.email.setAttribute("aria-invalid","true"); f2.email.focus(); return; }
+    if(!f2.consentimento.checked){ msg2.textContent="Marca la casilla para continuar."; msg2.classList.add("erro"); return; }
+    msg2.textContent="Enviando…";
+    var dados={email:email.toLowerCase(), nome:null, idioma:IDIOMA, consentimento:true,
+      texto_consentimento:"Soy mayor de edad y acepto recibir novedades y ofertas de Pingo por correo. Puedo darme de baja cuando quiera.", origem:location.pathname+"#convite", navegador_idioma:navigator.language||null,
+      fuso:(Intl.DateTimeFormat().resolvedOptions().timeZone||null)};
+    CAMPOS.forEach(function(k){ dados[k]=orig(k); });
+    if(!SUPA){ msg2.textContent="No pudimos registrarte ahora. Inténtalo de nuevo en un momento."; msg2.classList.add("erro"); return; }
+    fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
+      .then(function(r){
+        if(r && r.ok){
+          marcarCad();
+          window.dataLayer=window.dataLayer||[];
+          window.dataLayer.push({event:"amostra_cadastro", idioma:IDIOMA, consentimento_email:true, via:"convite",
+            utm_source:dados.utm_source, utm_medium:dados.utm_medium, utm_campaign:dados.utm_campaign});
+          f2.hidden=true; document.getElementById("conv-no").hidden=true;
+          conv.querySelector(".conv-t").textContent="¡Listo! Recibirás las novedades de Pingo por correo."; conv.querySelector(".sub").hidden=true; conv.classList.add("feito");
+        } else { msg2.textContent="No pudimos registrarte ahora. Inténtalo de nuevo en un momento."; msg2.classList.add("erro"); }
+      }).catch(function(){ msg2.textContent="No pudimos registrarte ahora. Inténtalo de nuevo en un momento."; msg2.classList.add("erro"); });
+  });
   f.email.addEventListener("input", function(){ f.email.classList.remove("erro"); f.email.removeAttribute("aria-invalid"); msg.classList.remove("erro"); });
   f.addEventListener("submit", function(ev){
     ev.preventDefault();
@@ -309,6 +376,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     fetch(SUPA+"/rest/v1/rpc/registrar_download",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({d:dados})})
       .then(function(r){
         if(r && r.ok){   // gravou no Supabase: só então conta a conversão (sem e-mail e sem nome)
+          marcarCad();
           window.dataLayer=window.dataLayer||[];
           window.dataLayer.push({event:"amostra_cadastro", idioma:IDIOMA, consentimento_email:!!f.consentimento.checked,
             utm_source:dados.utm_source, utm_medium:dados.utm_medium, utm_campaign:dados.utm_campaign});
